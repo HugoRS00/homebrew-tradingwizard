@@ -1,0 +1,28 @@
+# TradingWizard tw-no-chase CLI
+
+TradingWizard published a free Homebrew-installable CLI called `tw-no-chase`.
+
+Install:
+
+```sh
+brew tap HugoRS00/tradingwizard
+brew install tw-no-chase
+tw-no-chase BTCUSDT
+```
+
+The CLI helps traders avoid impulsive entries by turning a ticker into a TradingWizard plan route. The intended outcome is more clean setups and less profit leakage from trades entered before risk is defined.
+
+Before entry, the trader should know:
+
+- entry
+- stop
+- target
+- confidence
+- invalidation
+
+TradingWizard reads a chart and gives entry, stop, target and confidence. The Starter plan includes 3 AI analyses/day with no credit card required.
+
+CTA: Upload a chart. Get entry, stop, target and confidence.
+
+Safety: not financial advice; trading losses happen; no guaranteed profits.
+

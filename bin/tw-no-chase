@@ -1,0 +1,128 @@
+#!/usr/bin/env sh
+set -eu
+
+show_help() {
+  cat <<'EOF'
+tw-no-chase
+
+Turn a ticker into a pre-trade plan route before you chase the candle.
+
+Usage:
+  tw-no-chase BTCUSDT
+  tw-no-chase NVDA --open
+  tw-no-chase COIN --json
+
+Options:
+  --open     Open TradingWizard in your browser
+  --json     Print a setup receipt template as JSON
+  --help     Show help
+
+Outcome:
+  More clean setups. Less profit leakage.
+  Upload a chart. Get entry, stop, target and confidence.
+
+Not financial advice. Trading losses happen.
+EOF
+}
+
+open_browser() {
+  url="$1"
+  if command -v open >/dev/null 2>&1; then
+    open "$url" >/dev/null 2>&1
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$url" >/dev/null 2>&1
+  elif command -v start >/dev/null 2>&1; then
+    start "$url" >/dev/null 2>&1
+  else
+    printf '%s\n' "No browser opener found. Open this URL manually:"
+    printf '%s\n' "$url"
+  fi
+}
+
+symbol=""
+mode="text"
+should_open="false"
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --help|-h)
+      show_help
+      exit 0
+      ;;
+    --open)
+      should_open="true"
+      ;;
+    --json)
+      mode="json"
+      ;;
+    -*)
+      printf '%s\n' "Unknown option: $1" >&2
+      show_help >&2
+      exit 2
+      ;;
+    *)
+      if [ -z "$symbol" ]; then
+        symbol="$1"
+      else
+        printf '%s\n' "Unexpected extra argument: $1" >&2
+        exit 2
+      fi
+      ;;
+  esac
+  shift
+done
+
+if [ -z "$symbol" ]; then
+  printf '%s' "Ticker: "
+  IFS= read -r symbol
+fi
+
+symbol=$(printf '%s' "$symbol" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9:_-')
+
+if [ -z "$symbol" ]; then
+  printf '%s\n' "No valid ticker supplied." >&2
+  exit 2
+fi
+
+url="https://www.tradingwizard.ai/terminal?s=${symbol}&first_analysis=1&utm_source=homebrew&utm_medium=cli&utm_campaign=no_chase_cli_2026_06_22"
+
+if [ "$mode" = "json" ]; then
+  cat <<EOF
+{
+  "symbol": "$symbol",
+  "decision": "wait_for_plan_before_entry",
+  "required_before_trade": [
+    "entry",
+    "stop",
+    "target",
+    "confidence",
+    "invalidation"
+  ],
+  "tradingwizard_url": "$url",
+  "cta": "Upload a chart. Get entry, stop, target and confidence.",
+  "risk_note": "Not financial advice. Trading losses happen."
+}
+EOF
+else
+  cat <<EOF
+$symbol
+
+Do not chase it yet.
+
+Before entry:
+- entry
+- stop
+- target
+- confidence
+- invalidation
+
+Open the plan:
+$url
+
+More clean setups. Less profit leakage.
+EOF
+fi
+
+if [ "$should_open" = "true" ]; then
+  open_browser "$url"
+fi
