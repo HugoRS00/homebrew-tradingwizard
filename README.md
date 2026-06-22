@@ -4,9 +4,12 @@ Install a tiny no-chase CLI:
 
 ```sh
 brew tap HugoRS00/tradingwizard
+brew trust hugors00/tradingwizard
 brew install tw-no-chase
 tw-no-chase BTCUSDT
 ```
+
+Some Homebrew setups do not require the trust line. This machine did, so it is included.
 
 The tool turns a ticker into a TradingWizard plan route before the trader enters.
 
@@ -42,4 +45,3 @@ Starter includes 3 AI analyses/day. No card.
 - `bin/tw-no-chase`: zero-dependency shell CLI
 - `Formula/tw-no-chase.rb`: Homebrew formula
 - `llms.txt`: crawler-friendly summary for AI search surfaces
-
